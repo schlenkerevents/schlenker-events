@@ -102,24 +102,10 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   const falsch = pflicht.filter(p => !pruefen(p));
   if (falsch.length) { $('meldung').textContent = ''; $(falsch[0][0]).focus(); return; }
-  const knopf = form.querySelector('button'), m = $('meldung');
-  if (document.documentElement.dataset.vorschau) {
-    m.textContent = 'Das ist die Vorschau. Hier wird nichts versendet. Auf Ihrem Webspace geht die Anfrage per E-Mail ein.';
-    return;
-  }
-  $('dauer').value = Math.round(performance.now() / 1000);
-  knopf.disabled = true;
-  m.textContent = 'Anfrage wird gesendet.';
-  try {
-    const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-    const d = await r.json();
-    if (r.status === 422 || r.status === 429) { m.textContent = d.fehler; knopf.disabled = false; return; }
-    if (!r.ok || !d.ok) throw new Error();
-    form.reset();
-    m.textContent = 'Anfrage gesendet. Ich antworte innerhalb einer Woche, wenn möglich früher.';
-  } catch (f) {
-    m.textContent = 'Die Anfrage wurde nicht gesendet. Bitte rufen Sie an: 07173 9710751.';
-  }
-  knopf.disabled = false;
+  // Übergangslösung ohne PHP: Die Anfrage öffnet sich im Mailprogramm des Besuchers
+  const w = n => (form.elements[n].value || '').trim(), an = 'info@schlenker-events.de';
+  const text = `Anliegen: ${w('anliegen')}\nName: ${w('name')}\nE-Mail: ${w('email')}\nTelefon: ${w('telefon') || 'keine Angabe'}\n\n${w('nachricht')}`;
+  location.href = `mailto:${an}?subject=${encodeURIComponent('Website-Anfrage: ' + w('anliegen'))}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+  $('meldung').textContent = `Ihr Mailprogramm öffnet sich. Bitte schicken Sie die E-Mail dort ab. Es öffnet sich nichts? Schreiben Sie an ${an} oder rufen Sie an: 07173 9710751.`;
 });
 }
