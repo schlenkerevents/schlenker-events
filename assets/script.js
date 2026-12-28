@@ -85,6 +85,7 @@ markieren();
 // Anfrage senden
 const form = $('kontakt');
 form.noValidate = true;
+form.querySelector('button').disabled = false;
 const pflicht = [
   ['k-name', w => w ? '' : 'Bitte tragen Sie Ihren Namen ein.'],
   ['k-mail', w => !w ? 'Bitte tragen Sie Ihre E-Mail-Adresse ein.' : /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(w) ? '' : 'Diese Adresse ist unvollständig. Beispiel: name@betrieb.de'],
